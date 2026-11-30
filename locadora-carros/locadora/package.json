@@ -1,0 +1,19 @@
+{
+  "name": "drivenow-locadora",
+  "version": "2.0.0",
+  "description": "Sistema de gerenciamento de frota com API própria e arquitetura MVC",
+  "main": "server.js",
+  "scripts": {
+    "db:init": "node database/init-db.js",
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.0"
+  }
+}

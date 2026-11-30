@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sistema de gerenciamento da frota de veículos da locadora.">
+  <title>DriveNow | Gestão de frota</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" defer></script>
+</head>
+
+<body>
+  <header id="inicio" class="topo">
+    <div class="topo-in">
+      <div>
+        <p class="identificacao">SISTEMA DE GESTÃO</p>
+        <h1>DriveNow</h1>
+        <p>Controle de veículos da locadora</p>
+      </div>
+      <button class="btn primario" id="btn-novo" type="button">Cadastrar veículo</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="secao-resumo">
+      <div class="titulo-secao">
+        <div>
+          <h2>Visão geral</h2>
+          <p>Indicadores atualizados a partir dos registros da frota.</p>
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section id="frota" class="secao-frota">
+      <div class="titulo-secao">
+        <div>
+          <h2>Frota de veículos</h2>
+          <p>Consulte, filtre e gerencie os veículos cadastrados.</p>
+        </div>
+      </div>
+
+      <div class="filtros">
+        <label class="busca-label" for="busca">Pesquisar veículo
+          <input id="busca" type="search" placeholder="Marca, modelo ou placa">
+        </label>
+        <label for="f-categoria">Categoria
+          <select id="f-categoria">
+            <option value="">Todas as categorias</option>
+          </select>
+        </label>
+        <label for="f-status">Disponibilidade
+          <select id="f-status">
+            <option value="">Todos</option>
+            <option value="1">Disponíveis</option>
+            <option value="0">Alugados</option>
+          </select>
+        </label>
+        <label for="f-ordem">Ordenar por
+          <select id="f-ordem">
+            <option value="id|asc">Mais antigos</option>
+            <option value="valor_diaria|asc">Menor diária</option>
+            <option value="valor_diaria|desc">Maior diária</option>
+            <option value="ano|desc">Ano mais recente</option>
+            <option value="quilometragem|asc">Menor quilometragem</option>
+            <option value="marca|asc">Marca (A–Z)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grade" id="lista" aria-live="polite"></div>
+
+      <div class="paginacao">
+        <span id="total-registros">0 veículo(s)</span>
+        <div class="paginacao-controles">
+          <button class="btn" id="pagina-anterior" type="button" disabled>Anterior</button>
+          <span id="pagina-atual">Página 1 de 1</span>
+          <button class="btn" id="proxima-pagina" type="button" disabled>Próxima</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resumo-categoria" class="secao-relatorio">
+      <div class="titulo-secao">
+        <div>
+          <h2>Resumo por categoria</h2>
+          <p>Consolidação dos veículos cadastrados em cada categoria.</p>
+        </div>
+      </div>
+      <div class="tabela-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Total de veículos</th>
+              <th>Disponíveis</th>
+              <th>Diária média</th>
+            </tr>
+          </thead>
+          <tbody id="relatorio-categorias"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <h2>DriveNow</h2>
+        <p>Encontre o veículo ideal para sua próxima viagem.</p>
+      </div>
+
+      <div class="footer-links">
+        <h3>Navegação</h3>
+        <a href="#inicio">Início</a>
+        <a href="#frota">Frota de Veículos</a>
+        <a href="#resumo-categoria">Resumo por categoria</a>
+      </div>
+
+      <div class="footer-contact">
+        <h3>Contato</h3>
+        <p>contato@drivenow.com.br</p>
+        <p>(93) 99999-9999</p>
+        <p>Santarém - PA</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 DriveNow. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+
+
+  <dialog id="modal">
+    <form id="form-carro" novalidate>
+      <div class="modal-cabecalho">
+        <div>
+          <p class="identificacao">DADOS DO VEÍCULO</p>
+          <h2 id="titulo-form">Cadastrar veículo</h2>
+        </div>
+        <button type="button" class="fechar-modal" id="btn-cancelar" aria-label="Fechar">×</button>
+      </div>
+      <input type="hidden" id="id">
+      <div class="campos">
+        <label for="marca">Marca
+          <input id="marca" maxlength="60" required>
+        </label>
+        <label for="modelo">Modelo
+          <input id="modelo" maxlength="60" required>
+        </label>
+        <label for="ano">Ano
+          <input id="ano" type="number" min="1990" max="2100" required>
+        </label>
+        <label for="placa">Placa
+          <input id="placa" maxlength="8" placeholder="ABC1D23" required>
+        </label>
+        <label for="cor">Cor
+          <input id="cor" maxlength="30" required>
+        </label>
+        <label for="categoria_id">Categoria
+          <select id="categoria_id" required></select>
+        </label>
+        <label for="cambio">Câmbio
+          <select id="cambio">
+            <option>Manual</option>
+            <option>Automático</option>
+          </select>
+        </label>
+        <label for="combustivel">Combustível
+          <select id="combustivel">
+            <option>Flex</option>
+            <option>Gasolina</option>
+            <option>Diesel</option>
+            <option>Elétrico</option>
+            <option>Híbrido</option>
+          </select>
+        </label>
+        <label for="lugares">Lugares
+          <input id="lugares" type="number" min="2" max="15" value="5" required>
+        </label>
+        <label for="quilometragem">Quilometragem
+          <input id="quilometragem" type="number" min="0" value="0" required>
+        </label>
+        <label for="valor_diaria">Valor da diária (R$)
+          <input id="valor_diaria" type="number" step="0.01" min="0.01" required>
+        </label>
+        <label class="check" for="disponivel">
+          <input id="disponivel" type="checkbox" checked>
+          Disponível para locação
+        </label>
+      </div>
+      <p id="erro-form" class="erro-form" role="alert" hidden></p>
+      <div class="acoes">
+        <button type="button" class="btn" id="btn-cancelar-secundario">Cancelar</button>
+        <button type="submit" class="btn primario">Salvar veículo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmacao" class="dialog-confirmacao">
+    <div class="confirmacao-conteudo">
+      <h2>Excluir veículo</h2>
+      <p>Tem certeza de que deseja excluir este veículo? Esta operação não poderá ser desfeita.</p>
+      <div class="acoes">
+        <button type="button" class="btn" id="cancelar-exclusao">Cancelar</button>
+        <button type="button" class="btn perigo" id="confirmar-exclusao">Excluir veículo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  </div>
+</body>
+
+</html>
